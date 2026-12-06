@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1ea">
+  <title>MindMem · 记忆手账</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8m-8 4h5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-2.5 2.5-1.9-1.1-.1-.1-1.8.7-.6 2h-3.5l-.6-2-1.8-.7-.1.1-1.9 1.1-2.5-2.5 1.1-1.9.1-.1-.7-1.8-2-.6V9.1l2-.6.7-1.8-.1-.1-1.1-1.9 2.5-2.5 1.9 1.1.1.1 1.8-.7.6-2h3.5l.6 2 1.8.7.1-.1 1.9-1.1 2.5 2.5-1.1 1.9-.1.1.7 1.8 2 .6v3.5l-2 .6Z" transform="translate(1 1) scale(.91)"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 12a7 7 0 0 0-12-5L4 10m0-5v5h5m-4 2a7 7 0 0 0 12 5l3-3m0 5v-5h-5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l1.5-2.5A8 8 0 1 1 20 11.5Z"/><path d="M9 11.5h6"/></symbol>
+    <symbol id="i-status" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="brand"><span class="brand-mark"><svg><use href="#i-spark"/></svg></span><span id="brand-name">MindMem</span><span class="brand-caption">记忆手账</span></div>
+    <div class="top-actions">
+      <button type="button" id="open-journal" class="utility mobile-only" aria-controls="journal" aria-expanded="false"><svg><use href="#i-book"/></svg><span>手账</span></button>
+      <button type="button" id="open-status" class="utility" aria-label="运行状态"><svg><use href="#i-status"/></svg><span>运行状态</span></button>
+      <button type="button" id="open-settings" class="utility"><svg><use href="#i-cog"/></svg><span>模型设置</span></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="profile" id="profile" aria-label="角色介绍">
+      <figure class="portrait">
+        <img id="portrait-photo" width="512" height="512" alt="" hidden>
+        <span id="portrait-initial" class="portrait-initial" aria-hidden="true"></span>
+        <figcaption id="portrait-name"></figcaption>
+      </figure>
+      <p class="identity" id="identity">正在读取角色设定…</p>
+      <div class="profile-divider"></div>
+      <div class="connection" id="connection"><span></span><p>正在连接本地应用</p></div>
+    </aside>
+
+    <section class="conversation" aria-labelledby="chat-title">
+      <header class="panel-header">
+        <div><h1 id="chat-title">和角色聊聊</h1><p>话题随你，聊到哪儿算哪儿。</p></div>
+        <svg class="chat-emblem" aria-hidden="true"><use href="#i-chat"/></svg>
+      </header>
+      <div class="scroll-chat" id="scroll-chat" tabindex="0" aria-label="对话记录">
+        <div class="welcome" id="welcome">
+          <span class="welcome-star"><svg><use href="#i-spark"/></svg></span>
+          <p class="greeting">今天过得怎样？</p>
+          <p>刚好有空，想聊什么我都在听。</p>
+        </div>
+        <div class="messages" id="messages" role="log" aria-live="polite" hidden></div>
+      </div>
+      <div class="compose">
+        <p id="chat-alert" class="alert" role="status" hidden></p>
+        <button type="button" id="setup-inline" class="text-button" hidden>连接模型 <svg><use href="#i-next"/></svg></button>
+        <form id="composer">
+          <label class="sr-only" for="message">写一句话</label>
+          <textarea id="message" rows="1" maxlength="4000" placeholder="写一句话…" required></textarea>
+          <button type="submit" id="send" class="send" aria-label="发送" disabled><svg><use href="#i-arrow"/></svg></button>
+        </form>
+        <p class="compose-note">Enter 发送 <span>·</span> Shift + Enter 换行</p>
+      </div>
+    </section>
+
+    <aside class="journal" id="journal" aria-labelledby="journal-title">
+      <header class="panel-header">
+        <div><div class="journal-title"><svg><use href="#i-book"/></svg><h2 id="journal-title">记忆手账</h2></div><p id="memory-coverage">40 个记忆维度</p></div>
+        <button type="button" id="close-journal" class="icon-button mobile-only" aria-label="关闭手账"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div class="journal-body">
+        <div class="filters" aria-label="记忆筛选">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="user" aria-pressed="false">用户</button>
+          <button type="button" data-filter="avatar" aria-pressed="false">虚构化身</button>
+          <button type="button" data-filter="role" aria-pressed="false">角色</button>
+          <button type="button" data-filter="relationship" aria-pressed="false">双方关系</button>
+          <button type="button" data-filter="memory" aria-pressed="false">情绪事件</button>
+          <button type="button" data-filter="collective" aria-pressed="false">群体</button>
+          <button type="button" data-filter="storyworld" aria-pressed="false">故事世界</button>
+        </div>
+        <div class="memory-list" id="memory-list"></div>
+      </div>
+      <footer class="journal-footer">
+        <div><p id="worker-status" aria-live="polite">等待连接</p><p id="worker-feedback" role="status" hidden></p></div>
+        <button type="button" id="consolidate" class="text-button" aria-label="现在整理" title="现在整理" disabled><svg><use href="#i-sync"/></svg>现在整理</button>
+      </footer>
+    </aside>
+  </main>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <div class="dialog-header"><h2 id="settings-title">模型设置</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <p>记忆推理与整理默认使用聊天模型，也可分别配置。</p>
+      <label for="api-base">接口地址</label>
+      <input id="api-base" type="url" placeholder="https://new-api.uda.cn/v1" required>
+      <label for="model">模型名</label>
+      <input id="model" type="text" placeholder="例如 qwen2.5:3b" required>
+      <label for="api-key">API Key <small>本地模型可留空</small></label>
+      <input id="api-key" type="password" autocomplete="off" placeholder="同一接口地址留空会沿用已有密钥">
+      <details class="component-settings" id="component-settings">
+        <summary>独立记忆模型设置</summary>
+        <fieldset>
+          <legend>Mind 记忆推理</legend>
+          <label class="inherit-setting"><input type="checkbox" id="mind-inherit" checked>使用聊天模型</label>
+          <div id="mind-override" hidden>
+            <label for="mind-api-base">接口地址</label>
+            <input id="mind-api-base" type="url" placeholder="https://new-api.uda.cn/v1">
+            <label for="mind-model">模型名</label>
+            <input id="mind-model" type="text">
+            <label for="mind-api-key">API Key</label>
+            <input id="mind-api-key" type="password" autocomplete="off" placeholder="同一接口地址留空会沿用已有密钥">
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Consolidator 记忆整理</legend>
+          <label class="inherit-setting"><input type="checkbox" id="consolidator-inherit" checked>使用聊天模型</label>
+          <div id="consolidator-override" hidden>
+            <label for="consolidator-api-base">接口地址</label>
+            <input id="consolidator-api-base" type="url" placeholder="https://new-api.uda.cn/v1">
+            <label for="consolidator-model">模型名</label>
+            <input id="consolidator-model" type="text">
+            <label for="consolidator-api-key">API Key</label>
+            <input id="consolidator-api-key" type="password" autocomplete="off" placeholder="同一接口地址留空会沿用已有密钥">
+          </div>
+        </fieldset>
+      </details>
+      <p id="settings-error" class="alert" role="status" hidden></p>
+      <button type="submit" class="primary" id="save-settings">保存设置</button>
+    </form>
+  </dialog>
+  <dialog id="status-dialog" class="detail-dialog" aria-labelledby="status-title">
+    <div class="dialog-header"><h2 id="status-title">运行状态</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div id="status-content" aria-live="polite"></div>
+  </dialog>
+  <dialog id="trace-dialog" class="detail-dialog" aria-labelledby="trace-title">
+    <div class="dialog-header"><h2 id="trace-title">本轮记忆路径</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div id="trace-content"></div>
+  </dialog>
+  <dialog id="history-dialog" class="detail-dialog" aria-labelledby="history-title">
+    <div class="dialog-header"><h2 id="history-title">记忆版本历史</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div id="history-content" aria-live="polite"></div>
+  </dialog>
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <div class="dialog-header"><h2 id="source-title">对话原文</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div id="source-content" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,57 @@
+"""Canonical MindMem state-slot taxonomy from Appendix A (40 dimensions)."""
+
+FAMILIES = {
+    "user": "真实用户",
+    "avatar": "用户化身",
+    "role": "角色",
+    "relationship": "关系",
+    "memory": "情感事件",
+    "collective": "群体关系",
+    "storyworld": "故事世界",
+}
+
+SLOTS = {
+    "user.reality.context": "现实背景",
+    "user.preference.life": "生活偏好",
+    "user.history.significant": "重要人生经历",
+    "user.goal": "目标及进展",
+    "user.preference.interaction": "互动偏好",
+    "user.preference.experience_focus": "关系或剧情关注点",
+    "user.preference.story": "故事偏好",
+    "user.preference.relationship": "期望的关系",
+    "user.preference.tension": "关系张力偏好",
+    "user.psychology.pattern": "心理模式",
+    "user.support.pattern": "有效支持方式",
+    "user.self.view": "自我理解",
+    "avatar.identity": "虚构身份",
+    "avatar.capability": "虚构能力",
+    "avatar.goal": "虚构目标",
+    "role.identity": "身份与社会位置",
+    "role.background": "成长与重要背景",
+    "role.values_principles": "价值观与原则",
+    "role.inner_landscape": "内在动机与脆弱点",
+    "role.goal": "目标与优先级",
+    "role.competence": "能力与局限",
+    "role.life_pattern": "习惯与生活方式",
+    "role.expression_style": "语言与表达",
+    "role.affection_style": "表达关心的方式",
+    "role.social_network": "社会关系",
+    "relationship.position": "双方关系定义",
+    "relationship.stage": "关系发展阶段",
+    "relationship.state": "当前关系状态",
+    "relationship.framework": "共同规则与边界",
+    "relationship.turning_point": "关系转折事件",
+    "relationship.milestone": "共同里程碑",
+    "relationship.significant_contribution": "重要贡献",
+    "relationship.gift": "礼物与纪念物",
+    "relationship.emotional_residue": "持续情感影响",
+    "relationship.open_loop": "未完成的共同事项",
+    "memory.emotional_event": "重要情绪事件",
+    "collective.relationship": "群体关系与联盟",
+    "storyworld.state": "世界事实与规则",
+    "storyworld.history": "因果事件历史",
+    "storyworld.open_loop": "未完成剧情线",
+}
+
+ATTRIBUTIONS = frozenset({"explicit", "observed", "inferred"})
+STATE_STATUSES = frozenset({"active", "resolved", "retracted"})

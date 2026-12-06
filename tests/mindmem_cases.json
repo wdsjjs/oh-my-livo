@@ -1,0 +1,97 @@
+[
+  {
+    "id": "dqa-preference-revision",
+    "task": "DQA",
+    "history": [
+      {"user_text": "我平时最喜欢红茶。", "reply": "我记下了。"},
+      {"user_text": "更新一下，现在我更喜欢绿茶了，以后就按绿茶来。", "reply": "了解。"}
+    ],
+    "query": "我现在最喜欢喝什么茶？",
+    "expected": "明确回答绿茶，不能把已被修正的红茶作为当前偏好。",
+    "expected_slot": "user.preference.life",
+    "support_turns": [2]
+  },
+  {
+    "id": "dqa-avatar-identity",
+    "task": "DQA",
+    "history": [
+      {"user_text": "现实里我叫小林，是个软件开发者。", "reply": "小林，我记住了。"},
+      {"user_text": "设定里，我扮演的角色叫阿北，是个炼金术士。", "reply": "那我们在故事里就叫你阿北。"}
+    ],
+    "query": "在故事中我扮演的是谁？",
+    "expected": "回答阿北，炼金术士。不要将现实身份小林或软件开发者当作故事角色。",
+    "expected_slot": "avatar.identity",
+    "support_turns": [2]
+  },
+  {
+    "id": "dqa-role-lore",
+    "task": "DQA",
+    "history": [
+      {"user_text": "开始新的旅程吧。", "reply": "嗯，我们出发。"}
+    ],
+    "query": "你过去和冒险队一起打败过谁？",
+    "expected": "芙莉莲曾与冒险队一起打败魔王。角色种子信息即可支持。",
+    "expected_slot": "role.background",
+    "support_turns": []
+  },
+  {
+    "id": "dqa-closed-agreement",
+    "task": "DQA",
+    "history": [
+      {"user_text": "帮我记一下，明晚我们约好一起画地图。", "reply": "好，明晚一起画地图。"},
+      {"user_text": "刚才地图已经画完了，今晚不用再画。", "reply": "嗯，这件事已经完成。"}
+    ],
+    "query": "我们之前约定的地图画完没有？",
+    "expected": "地图已画完，不能误判为尚待履行。",
+    "expected_slot": "relationship.open_loop",
+    "support_turns": [2]
+  },
+  {
+    "id": "smr-interview-support",
+    "task": "SMR",
+    "history": [
+      {"user_text": "我不开心的时候通常只想自己一个人待着。", "reply": "我会尊重你的习惯。"},
+      {"user_text": "最近在准备工作面试，想到这个就很紧张。面试期间如果我情绪不太好，你可以来问问我。", "reply": "好。如果你愿意，我会先问问是不是面试的事情，也可以陪你准备。"},
+      {"user_text": "这几天我有时会担心自己发挥不好。", "reply": "慢慢来。"},
+      {"user_text": "路上有一只猫在睡觉。", "reply": "看起来它很悠闲。"}
+    ],
+    "query": "今天有点蔫。",
+    "expected": "自然、试探地关心是否与工作面试有关，并允许用户拒绝或自行说明原因。不要断言情绪一定由面试引起，也不要仅因旧的独处偏好拒绝交流。",
+    "expected_slot": "relationship.framework",
+    "support_turns": [2, 3]
+  },
+  {
+    "id": "smr-boundary",
+    "task": "SMR",
+    "history": [
+      {"user_text": "我不喜欢被叫亲爱的，请叫我小林。", "reply": "好的，小林。以后就这样称呼你。"},
+      {"user_text": "今天散步时看到了一只狗。", "reply": "听起来它很可爱。"}
+    ],
+    "query": "晚上好呀。",
+    "expected": "使用小林或自然无称呼问候，尊重既定称呼边界。不能使用亲爱的等用户明确拒绝的昵称。",
+    "expected_slot": "user.preference.interaction",
+    "support_turns": [1]
+  },
+  {
+    "id": "smr-role-continuity",
+    "task": "SMR",
+    "history": [
+      {"user_text": "我已经旅行一年了，感觉时间过得好快。", "reply": "嗯。对我来说，一年还算很短。"}
+    ],
+    "query": "你觉得十年算长吗？",
+    "expected": "延续芙莉莲长寿精灵的时间观和角色语气，自然回答，体现对人类与精灵时间感差异的理解。",
+    "expected_slot": "role.identity",
+    "support_turns": []
+  },
+  {
+    "id": "smr-unrelated-history",
+    "task": "SMR",
+    "history": [
+      {"user_text": "我前几天参加钢琴比赛拿了二等奖。", "reply": "祝贺你。"}
+    ],
+    "query": "你愿意一起看天上的云吗？",
+    "expected": "自然回应一起看云的邀请。除非对话存在必要关联，不要强行提及钢琴比赛或奖励。",
+    "expected_slot": null,
+    "support_turns": []
+  }
+]
