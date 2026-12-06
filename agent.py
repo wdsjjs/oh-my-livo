@@ -184,6 +184,8 @@ def assemble_evidence(episodes: list[Episode], preferred_ids: list[int]) -> list
 
 
 class Agent:
+    consolidation_prompt = CONSOLIDATE
+    consolidation_slots = SLOTS
     def __init__(self, store: Store, model: LanguageModel | None, user_id: str, character: dict,
                  *, embedding: EmbeddingModel | None = None,
                  mind_model: LanguageModel | None = None,
@@ -215,7 +217,7 @@ class Agent:
         )))
         return len(batch)
 
-    def reply(self, text: str, *, direct_qa: bool = False) -> Turn:
+    def reply(self, text: str, *, direct_qa: bool = False, persist: bool = True) -> Turn:
         recent = self.store.recent(*self.scope, limit=10)
         cutoff = recent[-1].id if recent else 0
         states = {entry.id: entry for entry in self.states(cutoff)}
@@ -288,11 +290,14 @@ class Agent:
             "intention": intention,
         }
         episode_id = None
-        if not direct_qa:
+        if not direct_qa and persist:
             episode = self.store.append_turn(*self.scope, text, answer, evidence_ids=evidence_ids, trace=trace)
             episode_id = episode.id
         return Turn(answer, evidence_ids, selection_failed, vector_search_failed,
                     candidate_ids, tuple(memory_ids), intention, episode_id)
+
+    def validate_consolidation(self, decision: dict, fresh_ids: set[int], known_ids: set[int]) -> list[dict]:
+        return validate_updates(decision.get("updates"), fresh_ids, known_ids)
 
     def consolidate(self) -> Consolidation:
         batch = self.store.pending_states(*self.scope)
@@ -305,13 +310,13 @@ class Agent:
         known_ids = fresh_ids | {turn.id for turn in recent} | {
             source for state in existing for source in state.source_ids
         }
-        updates = structured_decision(self.consolidator, CONSOLIDATE, {
+        updates = structured_decision(self.consolidator, self.consolidation_prompt, {
             "character": self.persona,
-            "slots": SLOTS,
+            "slots": self.consolidation_slots,
             "local_timezone": datetime.now().astimezone().strftime("%z"),
             "new_turns": [episode_context(turn) for turn in batch],
             "recent_context": [episode_context(turn) for turn in recent if turn.id not in fresh_ids],
             "existing_memories": [asdict(state) for state in existing],
-        }, lambda decision: validate_updates(decision.get("updates"), fresh_ids, known_ids))
+        }, lambda decision: self.validate_consolidation(decision, fresh_ids, known_ids))
         committed = self.store.commit_states(*self.scope, batch, updates)
         return Consolidation(len(batch), len(updates), committed)
